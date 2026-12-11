@@ -1,0 +1,8 @@
+[
+  {
+    "id": "d821d3db-21ab-4825-abf9-9114effc7a9b",
+    "username": "Loga",
+    "password_hash": "scrypt:32768:8:1$NpofUMXmPR21iNBM$08f76c7ed26f4bc133deb38707a3f258bb835626c7459cb9485b2da419039489add211e039bc382f6956fa7f3f62dce495209a409f66cfaeb753262aa840bed4",
+    "created_at": "2026-12-09T14:52:31.338453"
+  }
+]

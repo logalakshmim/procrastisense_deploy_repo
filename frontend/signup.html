@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up – ProcrastiSense</title>
+  <meta name="description" content="Create your ProcrastiSense account." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<!-- ── Ambient Background ────────────────────────────────── -->
+<div class="bg-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<main class="login-wrapper">
+  <section class="glass-card login-card" aria-labelledby="signupHeading">
+    <div class="login-logo">
+      <span class="logo-icon">🧠</span>
+      <div>
+        <h1 id="signupHeading" class="logo-text">ProcrastiSense</h1>
+        <p class="logo-sub">Smart Productivity Analyzer</p>
+      </div>
+    </div>
+
+    <p class="login-subtitle">Create your account to start tracking tasks and beating procrastination.</p>
+
+    <div id="authMessage" role="status" hidden></div>
+
+    <form method="POST" action="/api/auth/signup" class="login-form" id="signupForm">
+
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          placeholder="Choose a username (min 3 characters)"
+          minlength="3"
+          autocomplete="username"
+          required
+          autofocus
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-field">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Create a password (min 6 characters)"
+            minlength="6"
+            autocomplete="new-password"
+            required
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            aria-label="Show password"
+            onclick="togglePwd('password', this)"
+          >👁️</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirm_password">Confirm Password</label>
+        <div class="password-field">
+          <input
+            type="password"
+            id="confirm_password"
+            name="confirm_password"
+            placeholder="Re-enter your password"
+            minlength="6"
+            autocomplete="new-password"
+            required
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            aria-label="Show password"
+            onclick="togglePwd('confirm_password', this)"
+          >👁️</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary btn-login">Create Account →</button>
+    </form>
+
+    <p class="auth-switch">
+      Already have an account?
+      <a href="/login" class="auth-link">Sign In</a>
+    </p>
+  </section>
+</main>
+
+<script>
+function togglePwd(inputId, btn) {
+  const input = document.getElementById(inputId);
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  btn.textContent = show ? "🙈" : "👁️";
+  btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+}
+</script>
+<script src="/static/js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>ProcrastiSense – Smart Procrastination Analyzer</title>
+    <meta name="description"
+        content="Analyse procrastination behaviour, get intelligent reminders and dynamic motivation." />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --bg: #0a0814;
+            --bg2: #12102a;
+            --a1: #7c3aed;
+            --a2: #06b6d4;
+            --a3: #f59e0b;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warn: #f59e0b;
+            --gb: rgba(255, 255, 255, .05);
+            --gbr: rgba(255, 255, 255, .10);
+            --tp: #f1f5f9;
+            --ts: #94a3b8;
+            --tm: #64748b;
+            --r: 16px;
+            --rs: 8px;
+            --sh: 0 8px 32px rgba(0, 0, 0, .4);
+            --tr: .25s cubic-bezier(.4, 0, .2, 1)
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--tp);
+            min-block-size: 100vh;
+            overflow-x: hidden
+        }
+
+        /* orbs */
+        .bg-orbs {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: .18;
+            animation: fl 12s ease-in-out infinite
+        }
+
+        .o1 {
+            inline-size: 600px;
+            block-size: 600px;
+            background: var(--a1);
+            inset-block-start: -200px;
+            inset-inline-start: -100px
+        }
+
+        .o2 {
+            inline-size: 500px;
+            block-size: 500px;
+            background: var(--a2);
+            inset-block-end: -150px;
+            inset-inline-end: -100px;
+            animation-delay: 4s
+        }
+
+        .o3 {
+            inline-size: 400px;
+            block-size: 400px;
+            background: #ec4899;
+            inset-block-start: 50%;
+            inset-inline-start: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: 8s;
+            animation-name: fl3
+        }
+
+        @keyframes fl {
+
+            0%,
+            100% {
+                transform: translateY(0) scale(1)
+            }
+
+            50% {
+                transform: translateY(-40px) scale(1.08)
+            }
+        }
+
+        @keyframes fl3 {
+
+            0%,
+            100% {
+                transform: translate(-50%, -50%) scale(1)
+            }
+
+            50% {
+                transform: translate(-50%, -55%) scale(1.1)
+            }
+        }
+
+        /* header */
+        .hdr {
+            position: sticky;
+            inset-block-start: 0;
+            z-index: 200;
+            background: rgba(10, 8, 20, .85);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+            border-block-end: 1px solid var(--gbr);
+            padding: 0 24px
+        }
+
+        .hdr-in {
+            max-inline-size: 1300px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            block-size: 70px
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .logo-icon {
+            font-size: 28px;
+            filter: drop-shadow(0 0 8px var(--a1))
+        }
+
+        .logo-text {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, #a78bfa, var(--a2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .logo-sub {
+            display: block;
+            font-size: .62rem;
+            color: var(--tm);
+            margin-block-start: -2px
+        }
+
+        .nav {
+            display: flex;
+            gap: 4px;
+            margin-inline-start: auto
+        }
+
+        .nb {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: var(--ts);
+            padding: 8px 14px;
+            border-radius: var(--rs);
+            font-size: .85rem;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--tr)
+        }
+
+        .nb:hover {
+            background: var(--gb);
+            color: var(--tp)
+        }
+
+        .nb.active {
+            background: #241a45;
+            color: #ffffff;
+            border: 1px solid rgba(124, 58, 237, .3)
+        }
+
+        .btn-new {
+            background: linear-gradient(135deg, var(--a1), var(--a2));
+            border: none;
+            cursor: pointer;
+            color: #fff;
+            padding: 9px 18px;
+            border-radius: 50px;
+            font-size: .85rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            white-space: nowrap;
+            transition: var(--tr);
+            box-shadow: 0 4px 15px rgba(124, 58, 237, .4)
+        }
+
+        .btn-new:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(124, 58, 237, .6)
+        }
+
+        /* main */
+        .main {
+            position: relative;
+            z-index: 1;
+            max-inline-size: 1300px;
+            margin: 0 auto;
+            padding: 28px 24px 60px
+        }
+
+        .tab {
+            display: none;
+            animation: fi .3s ease
+        }
+
+        .tab.active {
+            display: block
+        }
+
+        @keyframes fi {
+            from {
+                opacity: 0;
+                transform: translateY(10px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        /* glass card */
+        .gc {
+            background: var(--gb);
+            border: 1px solid var(--gbr);
+            border-radius: var(--r);
+            padding: 22px;
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            box-shadow: var(--sh);
+            transition: var(--tr)
+        }
+
+        .gc:hover {
+            border-color: rgba(255, 255, 255, .18)
+        }
+
+        .ct {
+            font-size: .95rem;
+            font-weight: 600;
+            margin-block-end: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        /* motivation */
+        .motv {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            background: linear-gradient(135deg, rgba(124, 58, 237, .25), rgba(6, 182, 212, .15));
+            border: 1px solid rgba(124, 58, 237, .35);
+            border-radius: var(--r);
+            padding: 20px 24px;
+            margin-block-end: 24px;
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            position: relative;
+            overflow: hidden
+        }
+
+        .motv::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(124, 58, 237, .08), transparent);
+            animation: sh 3s infinite
+        }
+
+        @keyframes sh {
+            0% {
+                transform: translateX(-100%)
+            }
+
+            100% {
+                transform: translateX(100%)
+            }
+        }
+
+        .motv-icon {
+            font-size: 2.2rem;
+            flex-shrink: 0
+        }
+
+        .motv-lbl {
+            font-size: .68rem;
+            font-weight: 700;
+            color: var(--a2);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-block-end: 5px
+        }
+
+        .motv-txt {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--tp);
+            line-height: 1.5;
+            flex: 1
+        }
+
+        .flex-fill {
+            flex: 1
+        }
+
+        .motv-tone {
+            padding: 3px 10px;
+            border-radius: 50px;
+            font-size: .72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            flex-shrink: 0
+        }
+
+        .te {
+            background: #6b3f00;
+            color: #ffffff;
+            border: 1px solid #f59e0b
+        }
+
+        .tc {
+            background: #064e3b;
+            color: #ffffff;
+            border: 1px solid #10b981
+        }
+
+        .ts {
+            background: #7f1d1d;
+            color: #ffffff;
+            border: 1px solid #ef4444
+        }
+
+        .motv-btn {
+            background: rgba(255, 255, 255, .08);
+            border: 1px solid var(--gbr);
+            color: var(--ts);
+            cursor: pointer;
+            font-size: 1.2rem;
+            inline-size: 36px;
+            block-size: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: var(--tr)
+        }
+
+        .motv-btn:hover {
+            background: var(--a1);
+            color: #fff;
+            transform: rotate(180deg)
+        }
+
+        /* stats */
+        .sg {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 14px;
+            margin-block-end: 24px
+        }
+
+        @media(max-width:900px) {
+            .sg {
+                grid-template-columns: repeat(3, 1fr)
+            }
+        }
+
+        @media(max-width:550px) {
+            .sg {
+                grid-template-columns: repeat(2, 1fr)
+            }
+        }
+
+        .sc {
+            background: var(--gb);
+            border: 1px solid var(--gbr);
+            border-radius: var(--r);
+            padding: 18px;
+            text-align: center;
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            transition: var(--tr)
+        }
+
+        .sc:hover {
+            transform: translateY(-3px)
+        }
+
+        .si {
+            font-size: 1.6rem;
+            margin-block-end: 6px;
+            display: block
+        }
+
+        .sv {
+            font-size: 1.8rem;
+            font-weight: 800;
+            font-family: 'Space Grotesk', sans-serif;
+            margin-block-end: 3px
+        }
+
+        .sl {
+            font-size: .75rem;
+            color: var(--ts)
+        }
+
+        .sc-p .sv {
+            color: var(--a2)
+        }
+
+        .sc-d .sv {
+            color: var(--warn)
+        }
+
+        .sc-c .sv {
+            color: var(--success)
+        }
+
+        .sc-r .sv {
+            color: #a78bfa
+        }
+
+        /* dashboard grid */
+        .dg {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px
+        }
+
+        @media(max-width:768px) {
+            .dg {
+                grid-template-columns: 1fr
+            }
+        }
+
+        /* reminder items */
+        .ri {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px;
+            border-radius: var(--rs);
+            border-inline-start: 3px solid;
+            background: rgba(255, 255, 255, .03);
+            margin-block-end: 8px;
+            font-size: .8rem;
+            color: var(--ts);
+            line-height: 1.5
+        }
+
+        .rf {
+            border-color: var(--a2)
+        }
+
+        .rm {
+            border-color: var(--warn)
+        }
+
+        .rs {
+            border-color: var(--danger);
+            animation: pb 1.5s infinite
+        }
+
+        @keyframes pb {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0)
+            }
+
+            50% {
+                box-shadow: 0 0 0 4px rgba(239, 68, 68, .2)
+            }
+        }
+
+        .rb {
+            font-size: .68rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 50px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            flex-shrink: 0
+        }
+
+        .rbf {
+            background: rgba(6, 182, 212, .2);
+            color: var(--a2)
+        }
+
+        .rbm {
+            background: rgba(245, 158, 11, .2);
+            color: var(--warn)
+        }
+
+        .rbs {
+            background: rgba(239, 68, 68, .2);
+            color: var(--danger)
+        }
+
+        /* quick list */
+        .qi {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 10px;
+            border-radius: var(--rs);
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid var(--gbr);
+            margin-block-end: 6px;
+            transition: var(--tr);
+            font-size: .85rem
+        }
+
+        .qi:hover {
+            background: rgba(255, 255, 255, .06)
+        }
+
+        .qi-name {
+            flex: 1;
+            font-weight: 500
+        }
+
+        .qi-due {
+            font-size: .72rem;
+            color: var(--tm)
+        }
+
+        /* section header */
+        .sh {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-block-end: 22px;
+            flex-wrap: wrap;
+            gap: 10px
+        }
+
+        .st {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 700
+        }
+
+        .fg {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .fs {
+            background: var(--gb);
+            border: 1px solid var(--gbr);
+            color: var(--tp);
+            padding: 7px 12px;
+            border-radius: var(--rs);
+            font-family: 'Inter', sans-serif;
+            font-size: .85rem;
+            cursor: pointer;
+            outline: none;
+            transition: var(--tr)
+        }
+
+        .fs:hover {
+            border-color: var(--a1)
+        }
+
+        .fs option {
+            background: #141228
+        }
+
+        /* tasks grid */
+        .tg {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 14px
+        }
+
+        /* task card */
+        .tc2 {
+            background: var(--gb);
+            border: 1px solid var(--gbr);
+            border-radius: var(--r);
+            padding: 18px;
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            transition: var(--tr);
+            position: relative;
+            overflow: hidden
+        }
+
+        .tc2:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, .4)
+        }
+
+        .tc2.s-completed {
+            opacity: .6
+        }
+
+        .tc2.s-delayed {
+            border-color: rgba(239, 68, 68, .4)
+        }
+
+        .tc-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-block-end: 8px;
+            gap: 8px
+        }
+
+        .tc-title {
+            font-size: .95rem;
+            font-weight: 600;
+            flex: 1;
+            line-height: 1.4
+        }
+
+        .s-completed .tc-title {
+            text-decoration: line-through;
+            color: var(--tm)
+        }
+
+        .pb2 {
+            font-size: .68rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 50px;
+            flex-shrink: 0;
+            text-transform: uppercase
+        }
+
+        .ph {
+            background: #7f1d1d;
+            color: #ffffff;
+            border: 1px solid #ef4444
+        }
+
+        .pm {
+            background: #6b3f00;
+            color: #ffffff;
+            border: 1px solid #f59e0b
+        }
+
+        .pl {
+            background: #064e3b;
+            color: #ffffff;
+            border: 1px solid #10b981
+        }
+
+        .tc-desc {
+            font-size: .8rem;
+            color: var(--ts);
+            margin-block-end: 12px;
+            line-height: 1.5
+        }
+
+        .tc-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-block-end: 12px
+        }
+
+        .tc-m {
+            font-size: .72rem;
+            color: var(--tm);
+            display: flex;
+            align-items: center;
+            gap: 3px
+        }
+
+        .trb {
+            padding: 7px 10px;
+            border-radius: var(--rs);
+            font-size: .76rem;
+            margin-block-end: 12px;
+            line-height: 1.4;
+            border-inline-start: 3px solid
+        }
+
+        .trf {
+            background: #164e63;
+            border-color: var(--a2);
+            color: #ffffff
+        }
+
+        .trm {
+            background: #6b3f00;
+            border-color: var(--warn);
+            color: #ffffff
+        }
+
+        .trs {
+            background: #7f1d1d;
+            border-color: var(--danger);
+            color: #ffffff
+        }
+
+        .ta {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap
+        }
+
+        .as {
+            border-strip {
+                position: absolute;
+                inset-block-start: 0;
+                inset-inline-end: 0;
+                inline-size: 4px;
+                block-size: 100%;
+                border-radius: 0 var(--r) var(--r) 0
+            }
+        }
+
+        .alc {
+            background: linear-gradient(180deg, #ef4444, #7c3aed);
+            animation: ps 1.5s infinite
+        }
+
+        .alh {
+            background: var(--danger)
+        }
+
+        .alm {
+            background: var(--warn)
+        }
+
+        .aln {
+            background: transparent
+        }
+
+        @keyframes ps {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .4
+            }
+        }
+
+        .alert-strip {
+            position: absolute;
+            inset-block-start: 0;
+            inset-inline-end: 0;
+            inline-size: 4px;
+            block-size: 100%
+        }
+
+        /* buttons */
+        .bp,
+        .bs,
+        .bd,
+        .bsu,
+        .bi {
+            cursor: pointer;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            border-radius: var(--rs);
+            transition: var(--tr);
+            font-size: .8rem;
+            padding: 7px 13px
+        }
+
+        .bp {
+            background: linear-gradient(135deg, var(--a1), #5b21b6);
+            color: #fff
+        }
+
+        .bp:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, .4)
+        }
+
+        .bs {
+            background: var(--gb);
+            border: 1px solid var(--gbr);
+            color: var(--ts)
+        }
+
+        .bs:hover {
+            background: rgba(255, 255, 255, .1);
+            color: var(--tp)
+        }
+
+        .bd {
+            background: #7f1d1d;
+            border: 1px solid #ef4444;
+            color: #ffffff
+        }
+
+        .bd:hover {
+            background: #991b1b
+        }
+
+        .bsu {
+            background: #064e3b;
+            border: 1px solid #10b981;
+            color: #ffffff
+        }
+
+        .bsu:hover {
+            background: #065f46
+        }
+
+        .bi {
+            padding: 6px 10px;
+            font-size: .9rem
+        }
+
+        .mt {
+            margin-block-start: 10px
+        }
+
+        /* insights */
+        .ig {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-block-end: 20px
+        }
+
+        @media(max-width:768px) {
+            .ig {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .ih {
+            display: flex;
+            align-items: center;
+            gap: 16px
+        }
+
+        .ih-icon {
+            font-size: 2.2rem;
+            flex-shrink: 0
+        }
+
+        .ih-lbl {
+            font-size: .68rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--tm);
+            margin-block-end: 4px
+        }
+
+        .ih-val {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.7rem;
+            font-weight: 700;
+            margin-block-end: 3px
+        }
+
+        .ih-sub {
+            font-size: .76rem;
+            color: var(--ts)
+        }
+
+        .idg {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px
+        }
+
+        @media(max-width:768px) {
+            .idg {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .fw {
+            grid-column: 1/-1
+        }
+
+        .rr {
+            display: flex;
+            flex-direction: column;
+            gap: 10px
+        }
+
+        .rrw {
+            display: flex;
+            flex-direction: column;
+            gap: 5px
+        }
+
+        .rrh {
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        .rrt {
+            font-size: .8rem;
+            color: var(--ts)
+        }
+
+        .rrc {
+            font-size: .73rem;
+            font-weight: 600;
+            color: var(--a2)
+        }
+
+        .rbt {
+            block-size: 6px;
+            background: rgba(255, 255, 255, .06);
+            border-radius: 3px;
+            overflow: hidden
+        }
+
+        .rbf2 {
+            block-size: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, var(--a1), var(--a2));
+            transition: inline-size .8s ease
+        }
+
+        .pbr {
+            display: flex;
+            flex-direction: column;
+            gap: 14px
+        }
+
+        .prow {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .plbl {
+            font-size: .78rem;
+            font-weight: 600;
+            min-inline-size: 105px;
+            text-align: end
+        }
+
+        .plbl.h {
+            color: #f87171
+        }
+
+        .plbl.m {
+            color: #fbbf24
+        }
+
+        .plbl.l {
+            color: #34d399
+        }
+
+        .btrack {
+            flex: 1;
+            block-size: 8px;
+            background: rgba(255, 255, 255, .06);
+            border-radius: 4px;
+            overflow: hidden
+        }
+
+        .bfill {
+            block-size: 100%;
+            border-radius: 4px;
+            transition: inline-size .8s ease;
+            min-inline-size: 4px
+        }
+
+        .bh {
+            background: linear-gradient(90deg, #ef4444, #7c3aed)
+        }
+
+        .bmed {
+            background: linear-gradient(90deg, #f59e0b, #fb923c)
+        }
+
+        .blo {
+            background: linear-gradient(90deg, #10b981, #06b6d4)
+        }
+
+        .bcnt {
+            font-size: .78rem;
+            font-weight: 700;
+            color: var(--ts);
+            min-inline-size: 20px
+        }
+
+        .hchart {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            block-size: 80px;
+            padding-block-start: 8px
+        }
+
+        .hcol {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            gap: 3px
+        }
+
+        .hbar {
+            inline-size: 100%;
+            border-radius: 3px 3px 0 0;
+            min-block-size: 3px;
+            background: linear-gradient(180deg, var(--a1), rgba(124, 58, 237, .3));
+            transition: block-size .8s ease
+        }
+
+        .hbar:hover {
+            background: var(--a2)
+        }
+
+        .hlbl {
+            font-size: .58rem;
+            color: var(--tm)
+        }
+
+        /* log */
+        .alog {
+            display: flex;
+            flex-direction: column;
+            gap: 10px
+        }
+
+        .li2 {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            background: var(--gb);
+            border: 1px solid var(--gbr);
+            border-radius: var(--rs);
+            padding: 13px 16px;
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            transition: var(--tr)
+        }
+
+        .li2:hover {
+            background: rgba(255, 255, 255, .07)
+        }
+
+        .ld {
+            inline-size: 10px;
+            block-size: 10px;
+            border-radius: 50%;
+            background: var(--danger);
+            flex-shrink: 0;
+            margin-block-start: 5px;
+            box-shadow: 0 0 8px var(--danger)
+        }
+
+        .lc {
+            flex: 1
+        }
+
+        .lt {
+            font-size: .85rem;
+            font-weight: 600;
+            margin-block-end: 3px
+        }
+
+        .lr {
+            font-size: .78rem;
+            color: var(--ts);
+            margin-block-end: 3px
+        }
+
+        .lr span {
+            color: #fbbf24;
+            font-style: italic
+        }
+
+        .ltime {
+            font-size: .7rem;
+            color: var(--tm)
+        }
+
+        .lnum {
+            font-size: .7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 50px;
+            background: #7f1d1d;
+            color: #ffffff;
+            flex-shrink: 0;
+            align-self: flex-start;
+            margin-block-start: 2px
+        }
+
+        /* modal */
+        dialog.mo {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            margin: 0;
+            border: 0;
+            color: inherit;
+            background: rgba(0, 0, 0, .7);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            inline-size: 100%;
+            block-size: 100%;
+            max-inline-size: none;
+            max-block-size: none;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px
+        }
+
+        dialog.mo[open] {
+            display: flex;
+            animation: fi .25s ease
+        }
+
+        dialog.mo::backdrop {
+            background: transparent
+        }
+
+        .mc {
+            background: #141228;
+            border: 1px solid var(--gbr);
+            border-radius: 20px;
+            padding: 26px;
+            inline-size: 100%;
+            max-inline-size: 510px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, .6)
+        }
+        .reason-fieldset {
+            border: 0;
+            min-inline-size: 0
+        }
+
+        .reason-fieldset legend {
+            font-size: .77rem;
+            font-weight: 600;
+            color: var(--ts);
+            margin-block-end: 8px
+        }
+
+        .tc-delayed {
+            color: #fca5a5
+        }
+
+        .mhd {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-block-end: 18px
+        }
+
+        .mhd h2 {
+            font-size: 1.1rem;
+            font-weight: 700
+        }
+
+        .mcl {
+            background: rgba(255, 255, 255, .08);
+            border: none;
+            cursor: pointer;
+            color: var(--ts);
+            inline-size: 30px;
+            block-size: 30px;
+            border-radius: 50%;
+            font-size: .95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--tr)
+        }
+
+        .mcl:hover {
+            background: var(--danger);
+            color: #fff
+        }
+
+        .mtt {
+            color: #ffffff;
+            font-weight: 600;
+            font-size: .88rem;
+            margin-block-end: 14px;
+            padding: 7px 11px;
+            background: #312e81;
+            border-radius: var(--rs)
+        }
+
+        .mft {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-block-start: 20px
+        }
+
+        .fg2 {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-block-end: 12px
+        }
+
+        .fg2 label {
+            font-size: .77rem;
+            font-weight: 600;
+            color: var(--ts);
+            text-transform: uppercase;
+            letter-spacing: .5px
+        }
+
+        .frow {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        input,
+        textarea,
+        select {
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid var(--gbr);
+            border-radius: var(--rs);
+            padding: 9px 13px;
+            color: var(--tp);
+            font-family: 'Inter', sans-serif;
+            font-size: .85rem;
+            outline: none;
+            transition: var(--tr);
+            inline-size: 100%
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--a1);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, .2)
+        }
+
+        input[type=date]::-webkit-calendar-picker-indicator {
+            filter: invert(.7);
+            cursor: pointer
+        }
+
+        textarea {
+            resize: vertical
+        }
+
+        select option {
+            background: #141228
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-block-end: 8px
+        }
+
+        .chip {
+            background: var(--gb);
+            border: 1px solid var(--gbr);
+            color: var(--ts);
+            cursor: pointer;
+            padding: 5px 13px;
+            border-radius: 50px;
+            font-size: .78rem;
+            font-family: 'Inter', sans-serif;
+            transition: var(--tr)
+        }
+
+        .chip:hover {
+            background: rgba(124, 58, 237, .2);
+            border-color: var(--a1);
+            color: var(--tp)
+        }
+
+        .chip.sel {
+            background: #4c1d95;
+            border-color: var(--a1);
+            color: #ffffff;
+            font-weight: 600
+        }
+
+        /* empty */
+        .emp {
+            color: var(--tm);
+            font-size: .85rem;
+            text-align: center;
+            padding: 18px 0
+        }
+
+        .empf {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 50px 20px;
+            color: var(--tm);
+            grid-column: 1/-1
+        }
+
+        .empf .ei {
+            font-size: 2.8rem;
+            opacity: .5
+        }
+
+        /* toast */
+        .toast {
+            position: fixed;
+            inset-block-end: 26px;
+            inset-inline-start: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #1e1b4b;
+            border: 1px solid var(--a1);
+            color: var(--tp);
+            padding: 11px 22px;
+            border-radius: 50px;
+            font-size: .85rem;
+            font-weight: 500;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity .35s cubic-bezier(.4, 0, .2, 1), transform .35s cubic-bezier(.4, 0, .2, 1);
+            pointer-events: none;
+            white-space: nowrap
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0)
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation: none !important;
+                scroll-behavior: auto !important;
+                transition: none !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-orbs">
+        <div class="orb o1"></div>
+        <div class="orb o2"></div>
+        <div class="orb o3"></div>
+    </div>
+
+    <header class="hdr">
+        <div class="hdr-in">
+            <div class="logo">
+                <span class="logo-icon">🧠</span>
+                <div>
+                    <span class="logo-text">ProcrastiSense</span>
+                    <span class="logo-sub">Smart Productivity Analyzer</span>
+                </div>
+            </div>
+            <nav class="nav">
+                <button class="nb active" data-tab="dashboard" onclick="sw('dashboard')">📊 Dashboard</button>
+                <button class="nb" data-tab="tasks" onclick="sw('tasks')">✅ My Tasks</button>
+                <button class="nb" data-tab="insights" onclick="sw('insights')">🔍 Insights</button>
+                <button class="nb" data-tab="log" onclick="sw('log')">📝 Activity Log</button>
+            </nav>
+            <button class="btn-new" onclick="openAdd()">+ New Task</button>
+        </div>
+    </header>
+
+    <main class="main">
+
+        <!-- DASHBOARD -->
+        <section class="tab active" id="tab-dashboard">
+            <div class="motv" id="motvBanner">
+                <div class="motv-icon">✨</div>
+                <div class="flex-fill">
+                    <p class="motv-lbl">YOUR DAILY BOOST</p>
+                    <p class="motv-txt" id="motvTxt">Loading…</p>
+                </div>
+                <span class="motv-tone" id="motvTone"></span>
+                <button class="motv-btn" onclick="loadMotiv()" title="Refresh">↻</button>
+            </div>
+            <div class="sg">
+                <div class="sc"><span class="si">📋</span>
+                    <div class="sv" id="stTotal">0</div>
+                    <div class="sl">Total Tasks</div>
+                </div>
+                <div class="sc sc-p"><span class="si">⏳</span>
+                    <div class="sv" id="stPend">0</div>
+                    <div class="sl">Pending</div>
+                </div>
+                <div class="sc sc-d"><span class="si">⚠️</span>
+                    <div class="sv" id="stDel">0</div>
+                    <div class="sl">Delayed</div>
+                </div>
+                <div class="sc sc-c"><span class="si">🏆</span>
+                    <div class="sv" id="stComp">0</div>
+                    <div class="sl">Completed</div>
+                </div>
+                <div class="sc sc-r"><span class="si">📈</span>
+                    <div class="sv" id="stRate">0%</div>
+                    <div class="sl">Completion Rate</div>
+                </div>
+            </div>
+            <div class="dg">
+                <div class="gc">
+                    <div class="ct">🔔 Active Reminders</div>
+                    <div id="remList">
+                        <div class="emp">No active reminders. Great job! 🎉</div>
+                    </div>
+                </div>
+                <div class="gc">
+                    <div class="ct">⚡ Quick Overview</div>
+                    <div id="quickList">
+                        <div class="emp">No tasks yet. Add your first task! 🚀</div>
+                    </div>
+                    <button class="bs mt" onclick="sw('tasks')">View All Tasks →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TASKS -->
+        <section class="tab" id="tab-tasks">
+            <div class="sh">
+                <h1 class="st">My Tasks</h1>
+                <div class="fg">
+                    <select id="fSt" aria-label="Filter tasks by status" onchange="renderTasks()" class="fs">
+                        <option value="">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="delayed">Delayed</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                    <select id="fPr" aria-label="Filter tasks by priority" onchange="renderTasks()" class="fs">
+                        <option value="">All Priority</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                    <button class="btn-new" onclick="openAdd()">+ Add Task</button>
+                </div>
+            </div>
+            <div class="tg" id="taskList"></div>
+        </section>
+
+        <!-- INSIGHTS -->
+        <section class="tab" id="tab-insights">
+            <div class="sh">
+                <h1 class="st">Behaviour Insights</h1><button class="bs" onclick="renderInsights()">↻ Refresh</button>
+            </div>
+            <div class="ig">
+                <div class="gc ih">
+                    <div class="ih-icon">🕐</div>
+                    <div>
+                        <p class="ih-lbl">Peak Procrastination Time</p>
+                        <p class="ih-val" id="pkHr">—</p>
+                        <p class="ih-sub" id="pkSub">When you delay most</p>
+                    </div>
+                </div>
+                <div class="gc ih">
+                    <div class="ih-icon">🔥</div>
+                    <div>
+                        <p class="ih-lbl">Completion Streak</p>
+                        <p class="ih-val" id="streak">0</p>
+                        <p class="ih-sub">Consecutive active days</p>
+                    </div>
+                </div>
+                <div class="gc ih">
+                    <div class="ih-icon">📉</div>
+                    <div>
+                        <p class="ih-lbl">Total Delays Logged</p>
+                        <p class="ih-val" id="totDel">0</p>
+                        <p class="ih-sub">Times tasks postponed</p>
+                    </div>
+                </div>
+            </div>
+            <div class="idg">
+                <div class="gc">
+                    <div class="ct">🧩 Top Delay Reasons</div>
+                    <div id="topReasons" class="rr">
+                        <div class="emp">No delay data yet.</div>
+                    </div>
+                </div>
+                <div class="gc">
+                    <div class="ct">🎯 Delay by Priority</div>
+                    <div class="pbr">
+                        <div class="prow"><span class="plbl h">High</span>
+                            <div class="btrack">
+                                <div class="bfill bh" id="bH"></div>
+                            </div><span class="bcnt" id="cH">0</span>
+                        </div>
+                        <div class="prow"><span class="plbl m">Medium</span>
+                            <div class="btrack">
+                                <div class="bfill bmed" id="bM"></div>
+                            </div><span class="bcnt" id="cM">0</span>
+                        </div>
+                        <div class="prow"><span class="plbl l">Low</span>
+                            <div class="btrack">
+                                <div class="bfill blo" id="bL"></div>
+                            </div><span class="bcnt" id="cL">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="gc fw">
+                    <div class="ct">⏱️ Delay Hour Distribution</div>
+                    <div id="hourChart" class="hchart"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LOG -->
+        <section class="tab" id="tab-log">
+            <div class="sh">
+                <h1 class="st">Activity Log</h1><button class="bs" onclick="renderLog()">↻ Refresh</button>
+            </div>
+            <div id="logList" class="alog"></div>
+        </section>
+
+    </main>
+
+    <!-- ADD TASK MODAL -->
+    <dialog class="mo" id="modAdd" aria-labelledby="addDialogTitle">
+        <div class="mc">
+            <div class="mhd">
+                <h2 id="addDialogTitle">✏️ Add New Task</h2><button class="mcl" aria-label="Close dialog" onclick="cm('modAdd')">✕</button>
+            </div>
+            <form onsubmit="submitAdd(event)">
+                <div class="fg2"><label for="inTitle">Task Title *</label><input id="inTitle"
+                        placeholder="e.g., Complete project report" required /></div>
+                <div class="fg2"><label for="inDesc">Description</label><textarea id="inDesc" rows="3"
+                        placeholder="More details…"></textarea></div>
+                <div class="frow">
+                    <div class="fg2"><label for="inDue">Due Date *</label><input type="date" id="inDue" required /></div>
+                    <div class="fg2"><label for="inPri">Priority</label><select id="inPri">
+                            <option value="low">🟢 Low</option>
+                            <option value="medium" selected>🟡 Medium</option>
+                            <option value="high">🔴 High</option>
+                        </select></div>
+                </div>
+                <div class="mft"><button type="button" class="bs" onclick="cm('modAdd')">Cancel</button><button
+                        type="submit" class="bp">Create Task</button></div>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- DELAY MODAL -->
+    <dialog class="mo" id="modDel" aria-labelledby="delayDialogTitle">
+        <div class="mc">
+            <div class="mhd">
+                <h2 id="delayDialogTitle">⏸️ Log Delay Reason</h2><button class="mcl" aria-label="Close dialog" onclick="cm('modDel')">✕</button>
+            </div>
+            <p class="mtt" id="delTitle"></p>
+            <form onsubmit="submitDelay(event)">
+                <div class="fg2">
+                    <fieldset class="reason-fieldset">
+                    <legend>Why are you delaying?</legend>
+                    <div class="chips" id="chipsEl">
+                        <button type="button" class="chip" onclick="selChip(this,'Too tired')">😴 Too tired</button>
+                        <button type="button" class="chip" onclick="selChip(this,'Lack of focus')">🌀 Lack of
+                            focus</button>
+                        <button type="button" class="chip" onclick="selChip(this,'Other priorities')">📌 Other
+                            priorities</button>
+                        <button type="button" class="chip" onclick="selChip(this,'Task feels overwhelming')">😰
+                            Overwhelming</button>
+                        <button type="button" class="chip" onclick="selChip(this,'Not in the mood')">😶 Not in
+                            mood</button>
+                        <button type="button" class="chip" onclick="selChip(this,'Distracted')">📱 Distracted</button>
+                        <button type="button" class="chip" onclick="selChip(this,'Waiting for information')">⏳ Waiting
+                            for info</button>
+                        <button type="button" class="chip" onclick="selChip(this,'Unclear requirements')">❓ Unclear
+                            req.</button>
+                    </div>
+                    </fieldset>
+                </div>
+                <div class="fg2"><label for="custReason">Or type a custom reason</label><input id="custReason"
+                        placeholder="Describe why…" /></div>
+                <input type="hidden" id="delId" />
+                <div class="mft"><button type="button" class="bs" onclick="cm('modDel')">Cancel</button><button
+                        type="submit" class="bd">Log Delay & Postpone</button></div>
+            </form>
+        </div>
+    </dialog>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ── Data Layer (localStorage) ─────────────────────────────
+        const LS = {
+            get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null') } catch { return null } },
+            set(k, v) { localStorage.setItem(k, JSON.stringify(v)) }
+        };
+        const TASKS_KEY = 'ps_tasks', LOG_KEY = 'ps_log', MOTV_KEY = 'ps_motv';
+
+        function getTasks() { return LS.get(TASKS_KEY) || [] }
+        function saveTasks(t) { LS.set(TASKS_KEY, t) }
+        function getLog() { return LS.get(LOG_KEY) || [] }
+        function saveLog(l) { LS.set(LOG_KEY, l) }
+
+        // ── Motivation Messages ────────────────────────────────────
+        const MSGS = {
+            energetic: [
+                "You've got this! Every small step builds momentum. Start NOW!",
+                "Champions don't wait — they CREATE the moment!",
+                "Your future self is cheering you on. Don't let them down!",
+                "Action is the answer. Not tomorrow — RIGHT NOW.",
+                "Done is better than perfect. Get it DONE!",
+                "Every expert was once a beginner who refused to quit."
+            ],
+            calm: [
+                "Progress, not perfection. Take it one step at a time.",
+                "Small consistent steps lead to extraordinary results.",
+                "Be gentle with yourself. Focus on the next small action.",
+                "Clarity comes from action, not thought. Just begin.",
+                "You are more capable than you think.",
+                "The present moment is where progress lives. Be here now."
+            ],
+            stern: [
+                "Stop procrastinating. This task won't complete itself.",
+                "You've delayed this enough. Face it head-on.",
+                "No more excuses. You know what to do.",
+                "Discipline beats motivation every single time. Get to work.",
+                "Future you is disappointed. Change that — right now.",
+                "Every delay costs you more than you realize. Act immediately."
+            ]
+        };
+
+        function getMotivTone() {
+            const tasks = getTasks();
+            const delayed = tasks.filter(t => t.status === 'delayed').length;
+            const completed = tasks.filter(t => t.status === 'completed').length;
+            const pending = tasks.filter(t => t.status === 'pending').length;
+            if (delayed > pending) return 'stern';
+            if (completed > delayed) return 'energetic';
+            return 'calm';
+        }
+        function loadMotiv() {
+            const tone = getMotivTone();
+            const pool = MSGS[tone];
+            const state = LS.get(MOTV_KEY) || { idx: 0 };
+            const idx = (state.idx + 1) % pool.length;
+            LS.set(MOTV_KEY, { idx, tone });
+            setText('motvTxt', pool[idx]);
+            const toneEl = document.getElementById('motvTone');
+            toneEl.textContent = tone.charAt(0).toUpperCase() + tone.slice(1);
+            let toneClass = 'ts';
+            if (tone === 'energetic') toneClass = 'te';
+            else if (tone === 'calm') toneClass = 'tc';
+            toneEl.className = 'motv-tone ' + toneClass;
+        }
+
+        // ── Smart Reminder ─────────────────────────────────────────
+        function remType(t) {
+            const pw = { low: 0, medium: 1, high: 2 };
+            const score = (t.delay_count || 0) + (pw[t.priority] || 0);
+            if (score === 0) return 'friendly';
+            if (score <= 2) return 'firm';
+            return 'strict';
+        }
+        function remMsg(t) {
+            const rt = remType(t), d = t.delay_count || 0, due = t.due_date || 'N/A';
+            const msgs = {
+                friendly: `👋 Gentle nudge — "${t.title}" is waiting. Due: ${due}. You've got this!`,
+                firm: `⚠️ "${t.title}" delayed ${d} time(s). Due: ${due}. Please prioritize!`,
+                strict: `🔴 URGENT! "${t.title}" delayed ${d}× and overdue! Due: ${due}. Act NOW!`
+            };
+            return msgs[rt];
+        }
+        function alertLevel(t) {
+            const d = t.delay_count || 0, p = t.priority;
+            if (p === 'high' && d >= 2) return 'critical';
+            if (p === 'high' || d >= 3) return 'high';
+            if (p === 'medium' && d >= 1) return 'medium';
+            return 'normal';
+        }
+
+        // ── Tab Switch ─────────────────────────────────────────────
+        function sw(tab) {
+            document.querySelectorAll('.nb').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+            document.querySelectorAll('.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + tab));
+            if (tab === 'dashboard') loadDash();
+            else if (tab === 'tasks') renderTasks();
+            else if (tab === 'insights') renderInsights();
+            else if (tab === 'log') renderLog();
+        }
+
+        // ── Dashboard ──────────────────────────────────────────────
+        function loadDash() {
+            loadMotiv();
+            const tasks = getTasks();
+            const pending = tasks.filter(t => t.status === 'pending');
+            const delayed = tasks.filter(t => t.status === 'delayed');
+            const completed = tasks.filter(t => t.status === 'completed');
+            const total = tasks.length;
+            const rate = total ? Math.round(completed.length / total * 100) : 0;
+            setText('stTotal', total); setText('stPend', pending.length);
+            setText('stDel', delayed.length); setText('stComp', completed.length);
+            setText('stRate', rate + '%');
+
+            // Reminders
+            const remEl = document.getElementById('remList');
+            const active = tasks.filter(t => t.status !== 'completed').slice(0, 5);
+            remEl.innerHTML = active.length
+                ? active.map(t => { const rt = remType(t); return `<div class="ri r${rt[0]}"><span class="flex-fill">${esc(remMsg(t))}</span><span class="rb rb${rt[0]}">${rt}</span></div>` }).join('')
+                : '<div class="emp">No active reminders. Great job! 🎉</div>';
+
+            // Quick list
+            const ql = document.getElementById('quickList');
+            ql.innerHTML = tasks.length
+                ? tasks.slice(0, 6).map(t => {
+                    let ic = '⏳';
+                    if (t.status === 'completed') ic = '✅';
+                    else if (t.status === 'delayed') ic = '⚠️';
+                    return `<div class="qi"><span>${ic}</span><span class="qi-name">${esc(t.title)}</span><span class="qi-due">${t.due_date || ''}</span><span class="pb2 p${t.priority[0]}">${t.priority}</span></div>`;
+                }).join('')
+                : '<div class="emp">No tasks yet! 🚀</div>';
+        }
+
+        // ── Tasks ──────────────────────────────────────────────────
+        function renderTasks() {
+            const st = document.getElementById('fSt').value;
+            const pr = document.getElementById('fPr').value;
+            let tasks = getTasks();
+            if (st) tasks = tasks.filter(t => t.status === st);
+            if (pr) tasks = tasks.filter(t => t.priority === pr);
+            // sort: high first then due date
+            const po = { high: 0, medium: 1, low: 2 };
+            tasks.sort((a, b) => (po[a.priority] - po[b.priority]) || (a.due_date || '').localeCompare(b.due_date || ''));
+
+            const el = document.getElementById('taskList');
+            if (!tasks.length) {
+                el.innerHTML = '<div class="empf"><div class="ei">🗂️</div><p>No tasks found. Click <strong>+ Add Task</strong>!</p></div>';
+                return;
+            }
+            el.innerHTML = tasks.map(t => buildCard(t)).join('');
+        }
+        function buildCard(t) {
+            const rt = remType(t), al = alertLevel(t);
+            const stripCls = { critical: 'alc', high: 'alh', medium: 'alm', normal: 'aln' }[al];
+            const actions = t.status === 'completed'
+                ? `<button class="bs bi" onclick="delTask('${t.id}')">🗑️ Delete</button>`
+                : `<button class="bsu" onclick="completeTask('${t.id}')">✅ Complete</button>
+      <button class="bd" onclick="openDelay('${t.id}','${escA(t.title)}')">⏸️ Delay</button>
+      <button class="bs bi" onclick="delTask('${t.id}')">🗑️</button>`;
+            const rem = t.status !== 'completed' ? `<div class="trb tr${rt[0]}">${esc(remMsg(t))}</div>` : '';
+            const dc = t.delay_count > 0 ? `<span class="tc-m tc-delayed">⏱️ Delayed ${t.delay_count}×</span>` : '';
+            return `<div class="tc2 s-${t.status}">
+    <div class="alert-strip ${stripCls}"></div>
+    <div class="tc-top"><div class="tc-title">${esc(t.title)}</div><span class="pb2 p${t.priority[0]}">${t.priority}</span></div>
+    ${t.description ? `<div class="tc-desc">${esc(t.description)}</div>` : ''}
+    <div class="tc-meta">
+      ${t.due_date ? `<span class="tc-m">📅 ${t.due_date}</span>` : ''}
+      ${dc}
+      <span class="tc-m">📌 ${(t.created_at || '').slice(0, 10)}</span>
+      <span class="tc-m">Status: <strong>${t.status}</strong></span>
+    </div>
+    ${rem}
+    <div class="ta">${actions}</div>
+  </div>`;
+        }
+
+        // ── Task Actions ───────────────────────────────────────────
+        function completeTask(id) {
+            const tasks = getTasks();
+            const t = tasks.find(x => x.id === id); if (!t) return;
+            t.status = 'completed'; t.completed_at = new Date().toISOString();
+            saveTasks(tasks); toast('🏆 Task completed! Great work!'); renderTasks(); loadDash();
+        }
+        function delTask(id) {
+            if (!confirm('Delete this task? This cannot be undone.')) return;
+            saveTasks(getTasks().filter(t => t.id !== id));
+            toast('🗑️ Task removed.'); renderTasks(); loadDash();
+        }
+
+        // ── Add Task Modal ─────────────────────────────────────────
+        let selReason = '', curDelId = '';
+        function openAdd() {
+            document.getElementById('inTitle').value = '';
+            document.getElementById('inDesc').value = '';
+            document.getElementById('inPri').value = 'medium';
+            const d = new Date(); d.setDate(d.getDate() + 1);
+            document.getElementById('inDue').value = d.toISOString().split('T')[0];
+            om('modAdd');
+        }
+        function submitAdd(e) {
+            e.preventDefault();
+            const title = document.getElementById('inTitle').value.trim();
+            if (!title) return;
+            const task = {
+                id: crypto.randomUUID(),
+                title, description: document.getElementById('inDesc').value.trim(),
+                due_date: document.getElementById('inDue').value,
+                priority: document.getElementById('inPri').value,
+                status: 'pending', delay_count: 0,
+                created_at: new Date().toISOString(), completed_at: null
+            };
+            const tasks = getTasks(); tasks.push(task); saveTasks(tasks);
+            cm('modAdd'); toast('✅ Task created!'); renderTasks(); loadDash();
+        }
+
+        // ── Delay Modal ────────────────────────────────────────────
+        function openDelay(id, title) {
+            curDelId = id; selReason = '';
+            document.getElementById('delId').value = id;
+            document.getElementById('delTitle').textContent = '📋 ' + title;
+            document.getElementById('custReason').value = '';
+            document.querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
+            om('modDel');
+        }
+        function selChip(el, r) {
+            document.querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
+            el.classList.add('sel'); selReason = r;
+            document.getElementById('custReason').value = '';
+        }
+        function submitDelay(e) {
+            e.preventDefault();
+            const reason = document.getElementById('custReason').value.trim() || selReason || 'No reason specified';
+            const tasks = getTasks(); const t = tasks.find(x => x.id === curDelId); if (!t) return;
+            t.status = 'delayed'; t.delay_count = (t.delay_count || 0) + 1;
+            saveTasks(tasks);
+            const now = new Date();
+            const log = getLog();
+            log.unshift({ id: crypto.randomUUID(), task_id: curDelId, task_title: t.title, reason, timestamp: now.toISOString(), hour_of_day: now.getHours(), delay_number: t.delay_count });
+            saveLog(log);
+            cm('modDel'); toast(`⏸️ Delay logged. Reminder: ${remType(t).toUpperCase()}`);
+            renderTasks(); loadDash();
+        }
+
+        // ── Insights ───────────────────────────────────────────────
+        function renderInsights() {
+            const tasks = getTasks();
+            const log = getLog();
+            const completed = tasks.filter(t => t.status === 'completed');
+            const delayed = tasks.filter(t => t.status === 'delayed');
+            const hourCounts = getHourCounts(log);
+
+            renderPeakHour(hourCounts);
+            renderCompletionStreak(completed);
+            setText('totDel', log.length);
+            renderTopReasons(log);
+            renderPriorityBreakdown(delayed);
+            renderHourChart(hourCounts);
+        }
+
+        function getHourCounts(log) {
+            const hourCounts = {};
+            log.forEach(entry => {
+                const hour = String(entry.hour_of_day || 0);
+                hourCounts[hour] = (hourCounts[hour] || 0) + 1;
+            });
+            return hourCounts;
+        }
+
+        function renderPeakHour(hourCounts) {
+            let peakHour = null;
+            let peakCount = 0;
+            Object.entries(hourCounts).forEach(([hour, count]) => {
+                if (count > peakCount) {
+                    peakCount = count;
+                    peakHour = Number(hour);
+                }
+            });
+            const hasPeakHour = peakHour !== null;
+            setText('pkHr', hasPeakHour ? fmtHr(peakHour) : 'No data yet');
+            setText(
+                'pkSub',
+                hasPeakHour
+                    ? `You procrastinate most around ${fmtHr(peakHour)}`
+                    : 'Log delays to see your pattern'
+            );
+        }
+
+        function renderCompletionStreak(completed) {
+            let streak = 0;
+            if (completed.length) {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const days = new Set(
+                    completed.map(task => task.completed_at ? task.completed_at.slice(0, 10) : '').filter(Boolean)
+                );
+                for (let i = 0; ; i++) {
+                    const date = new Date(today);
+                    date.setDate(date.getDate() - i);
+                    if (!days.has(date.toISOString().slice(0, 10))) break;
+                    streak++;
+                }
+            }
+            setText('streak', streak);
+        }
+
+        function renderTopReasons(log) {
+            const reasonCounts = {};
+            log.forEach(entry => {
+                reasonCounts[entry.reason] = (reasonCounts[entry.reason] || 0) + 1;
+            });
+            const topReasons = Object.entries(reasonCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            const maxCount = topReasons.length ? topReasons[0][1] : 1;
+            document.getElementById('topReasons').innerHTML = topReasons.length
+                ? topReasons.map(([reason, count]) => `<div class="rrw"><div class="rrh"><span class="rrt">${esc(reason)}</span><span class="rrc">${count}×</span></div><div class="rbt"><div class="rbf2" data-fill="${Math.round(count / maxCount * 100)}"></div></div></div>`).join('')
+                : '<div class="emp">No delay data yet. Start logging!</div>';
+            document.querySelectorAll('.rbf2').forEach(bar => { bar.style.inlineSize = `${bar.dataset.fill}%`; });
+        }
+
+        function renderPriorityBreakdown(delayed) {
+            const counts = { high: 0, medium: 0, low: 0 };
+            delayed.forEach(task => {
+                counts[task.priority] = (counts[task.priority] || 0) + 1;
+            });
+            const maxCount = Math.max(counts.high, counts.medium, counts.low, 1);
+            document.getElementById('bH').style.inlineSize = `${Math.round(counts.high / maxCount * 100)}%`;
+            document.getElementById('bM').style.inlineSize = `${Math.round(counts.medium / maxCount * 100)}%`;
+            document.getElementById('bL').style.inlineSize = `${Math.round(counts.low / maxCount * 100)}%`;
+            setText('cH', counts.high);
+            setText('cM', counts.medium);
+            setText('cL', counts.low);
+        }
+
+        function renderHourChart(hourCounts) {
+            const maxHourCount = Math.max(...Object.values(hourCounts), 1);
+            let html = '';
+            for (let h = 0; h < 24; h++) {
+                const count = hourCounts[String(h)] || 0;
+                const height = Math.max(count / maxHourCount * 100, count > 0 ? 8 : 2);
+                let lbl = '';
+                if (h % 3 === 0) {
+                    if (h === 0) lbl = '12am';
+                    else if (h < 12) lbl = h + 'am';
+                    else if (h === 12) lbl = '12pm';
+                    else lbl = (h - 12) + 'pm';
+                }
+                html += `<div class="hcol" title="${count} delay(s) at ${fmtHr(h)}"><div class="hbar" data-fill="${height}"></div><span class="hlbl">${lbl}</span></div>`;
+            }
+            document.getElementById('hourChart').innerHTML = html;
+            document.querySelectorAll('.hbar').forEach(bar => { bar.style.blockSize = `${bar.dataset.fill}%`; });
+        }
+
+        // ── Activity Log ───────────────────────────────────────────
+        function renderLog() {
+            const log = getLog().slice(0, 50);
+            const el = document.getElementById('logList');
+            el.innerHTML = log.length
+                ? log.map(e => `<div class="li2"><div class="ld"></div><div class="lc"><div class="lt">📋 ${esc(e.task_title)}</div><div class="lr">Reason: <span>${esc(e.reason)}</span></div><div class="ltime">⏰ ${fmtDT(e.timestamp)}</div></div><span class="lnum">Delay #${e.delay_number}</span></div>`).join('')
+                : '<div class="empf"><div class="ei">📋</div><p>No activity recorded yet.</p></div>';
+        }
+
+        // ── Modal helpers ──────────────────────────────────────────
+        function om(id) {
+            const modal = document.getElementById(id);
+            if (!modal.open) modal.showModal();
+        }
+        function cm(id) {
+            const modal = document.getElementById(id);
+            if (modal.open) modal.close();
+        }
+
+        // ── Toast ──────────────────────────────────────────────────
+        function toast(msg, err = false) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.style.borderColor = err ? 'var(--danger)' : 'var(--a1)';
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 3200);
+        }
+
+        // ── Utilities ──────────────────────────────────────────────
+        function setText(id, v) { const e = document.getElementById(id); if (e) e.textContent = v; }
+        function esc(s) { const d = document.createElement('div'); d.appendChild(document.createTextNode(s || '')); return d.innerHTML; }
+        function escA(s) { return (s || '').replaceAll("'", String.raw`\x27`).replaceAll('"', '&quot;'); }
+        function fmtHr(h) {
+            if (h === 0) return '12:00 AM';
+            if (h < 12) return h + ':00 AM';
+            if (h === 12) return '12:00 PM';
+            return (h - 12) + ':00 PM';
+        }
+        function fmtDT(iso) { try { return new Date(iso).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }); } catch { return iso; } }
+
+        // ── Init ───────────────────────────────────────────────────
+        document.querySelectorAll('dialog.mo').forEach(modal => {
+            modal.addEventListener('click', event => {
+                if (event.target === modal) cm(modal.id);
+            });
+        });
+        loadDash();
+        setInterval(loadMotiv, 30000);
+    </script>
+</body>
+
+</html>

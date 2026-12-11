@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProcrastiSense – Smart Procrastination Analyzer</title>
+  <meta name="description" content="Analyse your procrastination behaviour, get intelligent reminders, and boost productivity with ProcrastiSense." />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<!-- ── Ambient Background ────────────────────────────────── -->
+<div class="bg-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<!-- ── Header ────────────────────────────────────────────── -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">🧠</span>
+      <div>
+        <span class="logo-text">ProcrastiSense</span>
+        <span class="logo-sub">Smart Productivity Analyzer</span>
+      </div>
+    </div>
+    <nav class="nav" id="mainNav">
+      <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+      <button class="nav-btn" data-tab="tasks" onclick="switchTab('tasks')">
+        <span class="nav-icon">✅</span> My Tasks
+      </button>
+      <button class="nav-btn" data-tab="insights" onclick="switchTab('insights')">
+        <span class="nav-icon">🔍</span> Insights
+      </button>
+      <button class="nav-btn" data-tab="log" onclick="switchTab('log')">
+        <span class="nav-icon">📝</span> Activity Log
+      </button>
+    </nav>
+    <div class="header-actions">
+      <button class="btn-add-task" onclick="openAddTaskModal()" id="headerAddBtn">
+        + New Task
+      </button>
+      {% if session.get('user') %}
+      <a href="{{ url_for('logout') }}" class="btn-secondary btn-logout" title="Logout ({{ session.get('user') }})">
+        👤 {{ session.get('user') }} · Logout
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<!-- ── Main Content ──────────────────────────────────────── -->
+<main class="main">
+
+  <!-- ── DASHBOARD TAB ──────────────────────────────────── -->
+  <section class="tab-section active" id="tab-dashboard">
+
+    <!-- Motivation Banner -->
+    <div class="motivation-banner" id="motivationBanner">
+      <div class="motivation-icon">✨</div>
+      <div class="motivation-content">
+        <p class="motivation-label">YOUR DAILY BOOST</p>
+        <p class="motivation-text" id="motivationText">Loading motivation...</p>
+      </div>
+      <div class="motivation-tone" id="motivationTone"></div>
+      <button class="motivation-refresh" onclick="loadMotivation()" title="New message">↻</button>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-grid">
+      <div class="stat-card stat-total">
+        <div class="stat-icon">📋</div>
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-label">Total Tasks</div>
+      </div>
+      <div class="stat-card stat-pending">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-value" id="statPending">0</div>
+        <div class="stat-label">Pending</div>
+      </div>
+      <div class="stat-card stat-delayed">
+        <div class="stat-icon">⚠️</div>
+        <div class="stat-value" id="statDelayed">0</div>
+        <div class="stat-label">Delayed</div>
+      </div>
+      <div class="stat-card stat-completed">
+        <div class="stat-icon">🏆</div>
+        <div class="stat-value" id="statCompleted">0</div>
+        <div class="stat-label">Completed</div>
+      </div>
+      <div class="stat-card stat-rate">
+        <div class="stat-icon">📈</div>
+        <div class="stat-value" id="statRate">0%</div>
+        <div class="stat-label">Completion Rate</div>
+      </div>
+    </div>
+
+    <!-- Two column: Alerts + Quick Task List -->
+    <div class="dashboard-grid">
+      <!-- Active Reminders -->
+      <div class="glass-card">
+        <h2 class="card-title">🔔 Active Reminders</h2>
+        <div id="remindersList" class="reminders-list">
+          <div class="empty-state">No active reminders. Great job! 🎉</div>
+        </div>
+      </div>
+
+      <!-- Recent Task Activity -->
+      <div class="glass-card">
+        <h2 class="card-title">⚡ Quick Overview</h2>
+        <div id="quickTaskList" class="quick-task-list">
+          <div class="empty-state">No tasks yet. Add your first task! 🚀</div>
+        </div>
+        <button class="btn-secondary mt-12" onclick="switchTab('tasks')">View All Tasks →</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ── TASKS TAB ──────────────────────────────────────── -->
+  <section class="tab-section" id="tab-tasks">
+    <div class="section-header">
+      <h1 class="section-title">My Tasks</h1>
+      <div class="filter-group">
+        <select id="filterStatus" aria-label="Filter tasks by status" onchange="loadTasks()" class="filter-select">
+          <option value="">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="delayed">Delayed</option>
+          <option value="completed">Completed</option>
+        </select>
+        <select id="filterPriority" aria-label="Filter tasks by priority" onchange="loadTasks()" class="filter-select">
+          <option value="">All Priority</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <button class="btn-add-task" onclick="openAddTaskModal()">+ Add Task</button>
+      </div>
+    </div>
+
+    <div id="tasksList" class="tasks-grid">
+      <div class="empty-state-full">
+        <div class="empty-icon">🗂️</div>
+        <p>No tasks found. Click <strong>+ Add Task</strong> to get started!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── INSIGHTS TAB ─────────────────────────────────── -->
+  <section class="tab-section" id="tab-insights">
+    <div class="section-header">
+      <h1 class="section-title">Behaviour Insights</h1>
+      <button class="btn-secondary" onclick="loadInsights()">↻ Refresh</button>
+    </div>
+
+    <div class="insights-grid">
+      <!-- Peak Procrastination Time -->
+      <div class="glass-card insight-highlight">
+        <div class="insight-icon">🕐</div>
+        <div>
+          <p class="insight-label">Peak Procrastination Time</p>
+          <p class="insight-value" id="peakHour">—</p>
+          <p class="insight-sub" id="peakHourSub">When you delay tasks the most</p>
+        </div>
+      </div>
+
+      <!-- Completion Streak -->
+      <div class="glass-card insight-highlight">
+        <div class="insight-icon">🔥</div>
+        <div>
+          <p class="insight-label">Completion Streak</p>
+          <p class="insight-value" id="completionStreak">0</p>
+          <p class="insight-sub">Consecutive active days</p>
+        </div>
+      </div>
+
+      <!-- Total Delays -->
+      <div class="glass-card insight-highlight">
+        <div class="insight-icon">📉</div>
+        <div>
+          <p class="insight-label">Total Delays Logged</p>
+          <p class="insight-value" id="totalDelays">0</p>
+          <p class="insight-sub">Times tasks were postponed</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="insights-detail-grid">
+      <!-- Top Delay Reasons -->
+      <div class="glass-card">
+        <h2 class="card-title">🧩 Top Delay Reasons</h2>
+        <div id="topReasonsList" class="reasons-list">
+          <div class="empty-state">No delay data yet. Start logging!</div>
+        </div>
+      </div>
+
+      <!-- Priority Delay Breakdown -->
+      <div class="glass-card">
+        <h2 class="card-title">🎯 Delay by Priority</h2>
+        <div id="priorityBreakdown" class="priority-breakdown-list">
+          <div class="priority-bar-row">
+            <span class="priority-label high">High Priority</span>
+            <div class="bar-track"><div class="bar-fill bar-high" id="barHigh"></div></div>
+            <span class="bar-count" id="countHigh">0</span>
+          </div>
+          <div class="priority-bar-row">
+            <span class="priority-label medium">Medium Priority</span>
+            <div class="bar-track"><div class="bar-fill bar-medium" id="barMedium"></div></div>
+            <span class="bar-count" id="countMedium">0</span>
+          </div>
+          <div class="priority-bar-row">
+            <span class="priority-label low">Low Priority</span>
+            <div class="bar-track"><div class="bar-fill bar-low" id="barLow"></div></div>
+            <span class="bar-count" id="countLow">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hour Distribution -->
+      <div class="glass-card full-width">
+        <h2 class="card-title">⏱️ Delay Hour Distribution</h2>
+        <div id="hourChart" class="hour-chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ACTIVITY LOG TAB ─────────────────────────────── -->
+  <section class="tab-section" id="tab-log">
+    <div class="section-header">
+      <h1 class="section-title">Activity Log</h1>
+      <button class="btn-secondary" onclick="loadLog()">↻ Refresh</button>
+    </div>
+    <div id="activityLog" class="activity-log">
+      <div class="empty-state-full">
+        <div class="empty-icon">📋</div>
+        <p>No activity recorded yet.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── ADD TASK MODAL ──────────────────────────────────── -->
+<dialog class="modal-overlay" id="addTaskModal" aria-labelledby="addTaskTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 id="addTaskTitle">✏️ Add New Task</h2>
+      <button type="button" class="modal-close" aria-label="Close dialog" onclick="closeModal('addTaskModal')">✕</button>
+    </div>
+    <form id="addTaskForm" onsubmit="submitAddTask(event)">
+      <div class="form-group">
+        <label for="taskTitle">Task Title *</label>
+        <input type="text" id="taskTitle" placeholder="e.g., Complete project report" required />
+      </div>
+      <div class="form-group">
+        <label for="taskDesc">Description</label>
+        <textarea id="taskDesc" rows="3" placeholder="Add more details about this task..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="taskDueDate">Due Date *</label>
+          <input type="date" id="taskDueDate" required />
+        </div>
+        <div class="form-group">
+          <label for="taskPriority">Priority *</label>
+          <select id="taskPriority">
+            <option value="low">🟢 Low</option>
+            <option value="medium" selected>🟡 Medium</option>
+            <option value="high">🔴 High</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="taskStartTime">Start Time *</label>
+          <input type="datetime-local" id="taskStartTime" required />
+        </div>
+        <div class="form-group">
+          <label for="taskEndTime">End Time *</label>
+          <input type="datetime-local" id="taskEndTime" required />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('addTaskModal')">Cancel</button>
+        <button type="submit" class="btn-primary">Create Task</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- ── DELAY REASON MODAL ──────────────────────────────── -->
+<dialog class="modal-overlay" id="delayModal" aria-labelledby="delayModalTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 id="delayModalTitle">⏸️ Log Delay Reason</h2>
+      <button type="button" class="modal-close" aria-label="Close dialog" onclick="closeModal('delayModal')">✕</button>
+    </div>
+    <p class="modal-task-title" id="delayTaskTitle"></p>
+    <form id="delayForm" onsubmit="submitDelay(event)">
+      <div class="form-group">
+        <fieldset class="reason-fieldset">
+          <legend>Why are you delaying this task?</legend>
+          <div class="reason-chips" id="reasonChips">
+          <button type="button" class="chip" onclick="selectChip(this, 'Too tired')">😴 Too tired</button>
+          <button type="button" class="chip" onclick="selectChip(this, 'Lack of focus')">🌀 Lack of focus</button>
+          <button type="button" class="chip" onclick="selectChip(this, 'Other priorities')">📌 Other priorities</button>
+          <button type="button" class="chip" onclick="selectChip(this, 'Task feels overwhelming')">😰 Feels overwhelming</button>
+          <button type="button" class="chip" onclick="selectChip(this, 'Not in the mood')">😶 Not in mood</button>
+          <button type="button" class="chip" onclick="selectChip(this, 'Distracted')">📱 Distracted</button>
+          <button type="button" class="chip" onclick="selectChip(this, 'Waiting for information')">⏳ Waiting for info</button>
+          <button type="button" class="chip" onclick="selectChip(this, 'Unclear requirements')">❓ Unclear requirements</button>
+          </div>
+        </fieldset>
+      </div>
+      <div class="form-group">
+        <label for="customReason">Or type a custom reason</label>
+        <input type="text" id="customReason" placeholder="Describe why you're delaying..." />
+      </div>
+      <input type="hidden" id="delayTaskId" />
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('delayModal')">Cancel</button>
+        <button type="submit" class="btn-danger">Log Delay & Postpone</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- ── TOAST NOTIFICATION ─────────────────────────────── -->
+<div class="toast" id="toast"></div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
